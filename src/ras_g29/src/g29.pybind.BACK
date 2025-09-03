@@ -1,0 +1,123 @@
+#include <pybind11/pybind11.h>
+#include <pybind11/stl.h>
+#include <pybind11/functional.h>
+
+#include "g29.h"
+
+#define STRINGIFY(x) #x
+#define MACRO_STRINGIFY(x) STRINGIFY(x)
+
+
+namespace logitechg29 {
+
+namespace py = pybind11;
+
+
+void _cleanup() {
+    G29::destroy();
+}
+
+PYBIND11_MODULE(logitechg29, m) {
+    m.def("init", &G29::init, py::call_guard<py::gil_scoped_release>())
+        .def("destroy", &G29::destroy, py::call_guard<py::gil_scoped_release>())
+        .def("is_connected", &G29::is_connected, py::call_guard<py::gil_scoped_release>())
+        .def("has_state", &G29::has_state, py::call_guard<py::gil_scoped_release>())
+        .def("get_state", &G29::get_state, py::call_guard<py::gil_scoped_release>())
+        .def("has_event", &G29::has_event, py::call_guard<py::gil_scoped_release>())
+        .def("get_events", &G29::get_events, py::call_guard<py::gil_scoped_release>());
+     m.add_object("_cleanup", py::capsule(_cleanup));
+    
+    py::class_<State>(m, "G29State")
+        .def(py::init<>())
+        .def_readonly_static("KeyUp", &State::KeyUp)
+        .def_readonly_static("KeyDown", &State::KeyDown)
+        
+        .def_readonly("dpad", &State::dpad)
+        .def_readonly("dpad_up",&State::dpad_up)
+        .def_readonly("dpad_down", &State::dpad_down)
+        .def_readonly("dpad_left", &State::dpad_left)
+        .def_readonly("dpad_right", &State::dpad_right)
+
+        .def_readonly("x", &State::x)
+        .def_readonly("square", &State::square)
+        .def_readonly("circle", &State::circle)
+        .def_readonly("triangle", &State::triangle)
+
+        .def_readonly("l1", &State::l1)
+        .def_readonly("l2", &State::l2)
+        .def_readonly("l3", &State::l3)
+        .def_readonly("r1", &State::r1)
+        .def_readonly("r2", &State::r2)
+        .def_readonly("r3", &State::r3)
+
+        .def_readonly("gear", &State::gear)
+
+        .def_readonly("plus", &State::plus)
+        .def_readonly("minus", &State::minus)
+
+        .def_readonly("share", &State::share)
+        .def_readonly("options", &State::options)
+        .def_readonly("playstation", &State::playstation)
+
+        .def_readonly("rotary_left", &State::rotary_left)
+        .def_readonly("rotary_right", &State::rotary_right)
+        .def_readonly("rotary_center", &State::rotary_center)
+
+        .def_readonly("wheel", &State::wheel)
+        .def_readonly("accelerator", &State::accelerator)
+        .def_readonly("brake", &State::brake)
+        .def_readonly("clutch", &State::clutch)
+        .def_readonly("timestamp", &State::timestamp);
+    
+    py::enum_<Key>(m, "G29Key")
+        .value("DpadUp", Key::DpadUp)
+        .value("DpadDown", Key::DpadDown)
+        .value("DpadLeft", Key::DpadLeft)
+        .value("DpadRight", Key::DpadRight)
+        
+        .value("X", Key::X)
+        .value("Square", Key::Square)
+        .value("Circle", Key::Circle)
+        .value("Triangle", Key::Triangle)
+
+        .value("L1", Key::L1)
+        .value("L2", Key::L2)
+        .value("L3", Key::L3)
+        .value("R1", Key::R1)
+        .value("R2", Key::R2)
+        .value("R3", Key::R3)
+
+        .value("Plus", Key::Plus)
+        .value("Minus", Key::Minus)
+        .value("Share", Key::Share)
+        .value("Options", Key::Options)
+        .value("Playstation", Key::Playstation)
+
+        .value("RotaryLeft", Key::RotaryLeft)
+        .value("RotaryRight", Key::RotaryRight)
+        .value("RotaryCenter", Key::RotaryCenter)
+
+        .value("Gear", Key::Gear)
+        .value("Wheel", Key::Wheel)
+        .value("Accelerator", Key::Accelerator)
+        .value("Brake", Key::Brake)
+        .value("Clutch", Key::Clutch);
+    
+    py::class_<Event> event(m, "G29Event");
+    event.def("type", &Event::type)
+        .def("key", &Event::key)
+        .def("int_value", &Event::int_value)
+        .def("float_value", &Event::float_value);
+
+    py::enum_<Event::Type>(event, "Type")
+        .value("KeyUp", Event::Type::KeyUp)
+        .value("KeyDown", Event::Type::KeyDown);
+
+#ifdef VERSION_INFO
+    m.attr("__version__") = MACRO_STRINGIFY(VERSION_INFO);
+#else
+    m.attr("__version__") = "dev";
+#endif
+}
+
+}

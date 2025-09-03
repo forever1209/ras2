@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/">
+        <file>main_win.qml</file>
+        <!-- 如果有别的qml或图片也可以加 -->
+        <!-- <file>images/bg.png</file> -->
+    </qresource>
+</RCC>

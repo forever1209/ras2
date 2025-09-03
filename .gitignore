@@ -1,0 +1,8 @@
+build/
+output/
+output_back/
+.vscode/
+*.tar.gz
+native_sdk/rtc_sdk/Release/
+CMakeUserPresets.json
+conan_imports_manifest.txt

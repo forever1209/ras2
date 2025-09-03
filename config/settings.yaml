@@ -1,0 +1,36 @@
+---
+cockpit:
+  id: "{{ hostname }}"
+  module: "ctl"
+  version: "1.4.0"
+
+cloudapi:
+  # secret base64 encoded
+  client_id: "ras"
+  client_secret: "123"
+  ras_client_id: "cloud000001"
+  ras_client_secret: "123"
+
+urls:
+  # cloud api
+  register_device: "https://.../register"
+  
+  # ras api
+  reapply_rp_suc: "https://.../reApplyRpSuc"
+  pas_switch_to_ras: "https://.../pasSwitch2Ras"
+  
+  # ras cockpit webview
+  dashboard: "https://cockpit-web.mcd.megvii-inc.com/cockpit-webview/mainscreen"
+
+map_key: "123"
+
+env:
+  QTWEBENGINE_REMOTE_DEBUGGING: "8081"
+  QTWEBENGINE_CHROMIUM_FLAGS: "--remote-allow-origins=*"
+
+mach_rtc:
+  user_id: "test"
+  server_path: "native_modules/mach_rtc/rtc_sdk/Release/lib/AliRtcCoreService"
+  room_id: "Car-00001"
+  app_id: "2d42049e-4c28-4128-939b-4deeaace06e1"
+  app_key: "6bfa4d989c5ca237e500a9ce101432e7" 

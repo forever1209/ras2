@@ -1,0 +1,28 @@
+---
+cockpit:
+  id: "cz-15-4"
+  module: "ctl"
+  version: "0.0.1"
+
+cloudapi:
+  # secret base64 encoded
+  client_id: "ras"
+  client_secret: "123"
+  ras_client_id: "cloud000001"
+  ras_client_secret: "123"
+
+urls:  
+  # ras cockpit webview
+  dashboard: "http://10.236.8.112:8080/cockpit-webview/mainscreen"
+  # dashboard: "chrome://gpu"
+
+map_key: "123"
+
+env:
+  QTWEBENGINE_REMOTE_DEBUGGING: "8081"
+  QTWEBENGINE_CHROMIUM_FLAGS: "--remote-allow-origins=*"
+
+mach_rtc:
+  decode_type: 0
+  fps_to_log: true
+  server_path: "/home/liulei/DATA/mycode/RoboTaxi/Ras2/native_sdk/rtc_sdk/Release/lib/AliRtcCoreService"

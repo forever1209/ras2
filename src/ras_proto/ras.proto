@@ -1,0 +1,433 @@
+syntax = "proto3";
+
+package ras;
+
+option go_package = "ras/go_proto"; 
+
+// 3.1 车辆心跳
+message RasNotifyVehicleHeartbeatStruct {
+  string vehicle_id = 1; // 车辆ID
+  int64 timestamp = 2; // 时间戳，车端指定，单位：毫秒
+  int64 begin_time = 3; //车端程序启动时的系统时间戳，单位 ：毫秒，用于调度中心判断车端程序是否Crash
+}
+
+// 3.2 车辆下电
+message RasNotifyVehicleOfflineStruct {
+  string vehicle_id = 1; // 车辆ID
+  int32 reason = 2; // 0：正常下电，1：异常下电
+  int64 timestamp = 3; // 时间戳，车端指定，单位：毫秒
+}
+
+// 3.3 舱端心跳
+message RasNotifyCockpitHeartbeatStruct {
+  string cockpit_id = 1; // 座舱ID
+  int64 timestamp = 2; // 时间戳，舱端指定，单位：毫秒
+  int64 begin_time = 3; //车端程序启动时的系统时间戳，单位 ：毫秒，用于调度中心判断车端程序是否Crash
+}
+
+// 3.4 舱端下线
+message RasNotifyCockpitOfflineStruct {
+  string cockpit_id = 1; // 座舱ID
+  int32 reason = 2; // 0：正常下电，1：异常下电
+  int64 timestamp = 3; // 时间戳，舱端指定，单位：毫秒
+}
+
+// 3.5 安全员登录请求
+message RasRequestCockpitLoginStruct {
+  string user_id = 1; // 用户ID，账号名称、手机号
+  string user_pwd = 2; // 用户密码，账号密码、验证码
+  int32 login_type = 3; // 登录方式，0：账号登录，1：手机号登录
+  string cockpit_id = 4; // 座舱ID
+  int32 sequence = 5; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 6; // 时间戳，舱端指定，调度中心回传，单位：毫秒
+}
+
+// 3.6 安全员登录响应
+message RasResponseDispatchLoginStruct {
+  string cockpit_id = 1; // 座舱ID
+  string user_id = 2; // 用户ID
+  int32 code = 3; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  string token_id = 4; // 动态分配的用户令牌，用于验证用户身份的合法性
+  int32 sequence = 5; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 6; // 时间戳，舱端指定，调度中心回传，单位：毫秒
+}
+
+// 3.7 安全员登出请求
+message RasRequestCockpitLogoutStruct {
+  string user_id = 1; // 用户ID
+  string cockpit_id = 2; // 座舱ID
+  string token_id = 3; // 动态分配的用户令牌，用于验证用户身份的合法性
+  int32 sequence = 4; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 5; // 时间戳，舱端指定，调度中心回传，单位：毫秒
+}
+
+// 3.8 安全员登出响应
+message RasResponseDispatchLogoutStruct {
+  string cockpit_id = 1; // 座舱ID
+  string user_id = 2; // 用户ID
+  int32 code = 3; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  int32 sequence = 4; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 5; // 时间戳，舱端指定，调度中心回传，单位：毫秒
+}
+
+// 3.9 舱端请求开始/停止接收任务
+message RasRequestCockpitRequestTaskStruct {
+  string cockpit_id = 1; // 座舱ID
+  string user_id = 2; // 用户ID
+  string token_id = 3; // 动态分配的用户令牌，用于验证用户身份的合法性
+  int32 operation_type = 4; // 操作类型，0:开始接收任务，1：结束接收任务
+  int32 sequence = 5; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 6; // 时间戳，舱端指定，调度中心回传，单位：毫秒
+}
+
+// 3.10 调度中心响应舱端开始/停止接收任务请求
+message RasResponseDispatchRequestTaskStruct {
+  string cockpit_id = 1; // 座舱ID
+  string user_id = 2; // 用户ID
+  int32 code = 3; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  int32 operation_type = 4; // 操作类型，0:开始接收任务，1：结束接收任务
+  int32 sequence = 5; // 序列号，舱端指定，车端回传，自增ID
+  int64 timestamp = 6; // 时间戳，舱端指定，车端回传，单位：毫秒
+}
+
+// 3.11 调度中心下发监管/接管任务
+message RasRequestDispatchTaskStruct {
+  string vehicle_id = 1; // 车辆ID
+  string cockpit_id = 2; // 座舱ID
+  string user_id = 3; // 用户ID
+  string task_id = 4; // 任务ID
+  int32 task_type = 5; // 任务类型，0：监管任务，1：接管任务
+  int32 operation_type = 6; // 操作类型，0:开始任务，1：结束任务
+  int32 sequence = 7; // 序列号，调度中心指定，舱端回传，自增ID
+  int64 timestamp = 8; // 时间戳，调度中心指定，舱端回传，单位：毫秒
+  string description = 9; //任务描述
+}
+
+// 3.12 舱端响应调度中心下发的监管/接管任务
+message RasResponseCockpitTaskStruct {
+  string task_id = 1; // 任务ID
+  int32 code = 2; // 结果值，0：接受任务，1：拒绝任务
+  string reason = 3; // 拒绝原因
+  int32 operation_type = 4; // 操作类型，0:开始任务，1：结束任务
+  int32 sequence = 5; // 序列号，调度中心指定，舱端回传，自增ID
+  int64 timestamp = 6; // 时间戳，调度中心指定，舱端回传，单位：毫秒
+}
+
+// 3.13 舱端请求监管/取消监管车辆
+message RasRequestCockpitSuperviseStruct {
+  string user_id = 1; // 用户ID
+  string cockpit_id = 2; // 座舱ID
+  string vehicle_id = 3; // 车辆ID
+  string task_id = 4; // 任务ID
+  string token_id = 5; // 动态分配的用户令牌，用于验证用户身份的合法性
+  int32 operation_type = 6; // 操作类型，0:开始监管，1：停止监管
+  int32 sequence = 7; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 8; // 时间戳，舱端指定，调度中心回传，单位：毫秒
+}
+
+// 3.14 调度中心响应舱端发起的监管请求
+message RasResponseDispatchSuperviseStruct {
+  string user_id = 1; // 用户ID
+  string cockpit_id = 2; // 座舱ID
+  string vehicle_id = 3; // 车辆ID
+  string task_id = 4; // 任务ID
+  int32 code = 5; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  string server_url = 6; // 分配的流媒体服务的访问地址。若取消监管，此字段无效
+  string app_id = 7; // 仅适用于阿里云SDK，用于拉流时的认证
+  string app_key = 8; // 仅适用于阿里云SDK，用于拉流时的认证
+  int32 operation_type = 9; // 操作类型，0:开始监管，1：停止监管
+  int32 sequence = 10; // 序列号，舱端指定，调度中心回传
+  int64 timestamp = 11; // 时间戳，舱端指定，调度中心回传
+}
+
+// 3.15 舱端请求准接管/取消接管车辆
+message RasRequestCockpitTakeoverStruct {
+  string user_id = 1; // 用户ID
+  string cockpit_id = 2; // 座舱ID
+  string vehicle_id = 3; // 车辆ID
+  string task_id = 4; // 任务ID
+  string token_id = 5; // 动态分配的用户令牌，用于验证用户身份的合法性
+  int32 operation_type = 6; // 操作类型，0:开始准接管（需要点击控车按钮才能开始控车），1：停止接管
+  int32 sequence = 7; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 8; // 时间戳，舱端指定，调度中心回传，单位：毫秒
+}
+
+// 3.16 调度中心响应舱端发起的准接管/取消接管请求
+message RasResponseDispatchTakeoverStruct1 {
+  string user_id = 1; // 用户ID
+  string cockpit_id = 2; // 座舱ID
+  string vehicle_id = 3; // 车辆ID
+  string task_id = 4; // 任务ID
+  int32 code = 5; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  string server_url = 6; // 分配的流媒体服务的访问地址。若取消接管，此字段无效
+  string app_id = 7; // 仅适用于阿里云SDK，用于拉流时的认证
+  string app_key = 8; // 仅适用于阿里云SDK，用于拉流时的认证
+  int32 operation_type = 9; // 操作类型，0:开始准接管（需要点击控车按钮才能开始控车），1：停止接管
+  int32 sequence = 10; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 11; // 时间戳，舱端指定，调度中心回传，单位：毫秒
+}
+
+// 3.17 调度中心下发开始/停止推流请求
+message RasRequestDispatchStreamControlStruct {
+  string vehicle_id = 1; // 车辆ID
+  string task_id = 2; // 任务ID
+  string server_url = 3; // 分配的推流地址，若采用阿里云SDK此字段无效
+  repeated string camera_name = 4; // 相机名称，数组类型，包括front（前视）、back（后视）、front_left（左前）、front_right（右前）、back_left(左后)、back_right(右后)、surround(全景环视)，为空是车端7路camera
+  string app_id = 5; // 仅适用于阿里云SDK，用于推流时的认证
+  string app_key = 6; // 仅适用于阿里云SDK，用于推流时的认证
+  int32 operation_type = 7; // 操作类型，0：开始推流，1：停止推流
+  int32 sequence = 8; // 序列号，调度中心指定，车端回传，自增ID
+  int64 timestamp = 9; // 时间戳，调度中心指定，车端回传，单位：毫秒
+}
+
+// 3.18 车端响应调度中心下发的开始/停止推流请求
+message RasResponseVehicleStreamControlStruct {
+  string vehicle_id = 1; // 车辆ID
+  string task_id = 2; // 任务ID
+  int32 code = 3; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  int32 operation_type = 4; // 操作类型，0：开始推流，1：停止推流
+  int32 sequence = 5; // 序列号，调度中心指定，车端回传，自增ID
+  int64 timestamp = 6; // 时间戳，调度中心指定，车端回传，单位：毫秒
+}
+
+// 3.19 调度中心下发开始/停止控车请求
+message RasRequestDispatchVehicleControlStruct {
+  string vehicle_id = 1; // 车辆ID
+  string task_id = 2; // 任务ID
+  string token_id = 3; // 控车TOKEN，由调度中心生成，用于提高控车链路的安全性
+  int32 operation_type = 4; // 操作类型，0：开始控车，1：停止控车
+  int32 sequence = 5; // 序列号，调度中心指定，车端回传，自增ID
+  int64 timestamp = 6; // 时间戳，调度中心指定，车端回传，单位：毫秒
+}
+
+// 3.20 车端响应调度中心下发的开始/停止控车请求
+message RasResponseVehicleVehicleControlStruct {
+  string vehicle_id = 1; // 车辆ID
+  string task_id = 2; // 任务ID
+  int32 code = 3; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  int32 operation_type = 4; // 操作类型，0：开始控车，1：停止控车
+  int32 sequence = 5; // 序列号，调度中心指定，车端回传，自增ID
+  int64 timestamp = 6; // 时间戳，调度中心指定，车端回传，单位：毫秒
+}
+
+// 3.21 舱端下发控车指令
+message RasRequestCockpitControlStruct {
+  string vehicle_id = 1; // 车辆ID
+  string cockpit_id = 2; // 座舱ID
+  string task_id = 3; // 任务ID
+  string token_id = 4; // 控车TOKEN，由调度中心生成，用于提高控车链路的安全性
+  float steer_wheel = 5; // 方向盘
+  float accelerator_pedal = 6; // 油门踏板
+  float brake_pedal = 7; // 刹车踏板
+  float clutch_pedal = 8; // 离合踏板
+  int32 gear = 9; // 档位
+  int32 handbrake = 10; // 手刹
+  int32 sequence = 11; // 序列号，舱端指定，车端回传，自增ID
+  int64 timestamp = 12; // 时间戳，舱端指定，车端回传，单位：毫秒
+}
+
+// 3.22 车端响应舱端下发的控车指令
+message RasResponseVehicleControlStruct {
+  string vehicle_id = 1; // 车辆ID
+  string task_id = 2; // 任务ID
+  int32 code = 3; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  float steer_wheel = 4; // 方向盘
+  float accelerator_pedal = 5; // 油门踏板
+  float brake_pedal = 6; // 刹车踏板
+  float clutch_pedal = 7; // 离合踏板
+  int32 gear = 8; // 档位
+  int32 handbrake = 9; // 手刹
+  int32 mode = 10; // 工作模式，0：自动驾驶，1：远程驾驶
+  double longitude = 11; // 经度
+  double latitude = 12; // 纬度
+  double speed = 13; // 速度，双精度浮点型，单位：KM/H
+  map<string, int32> door = 14; // 车门状态，0关，1开
+  map<string, int32> window = 15; // 车窗状态，0关，1开
+  map<string, int32> lights = 16; // 车灯状态，0关，1开
+  int32 sequence = 17; // 序列号，舱端指定，车端回传，自增ID
+  int64 timestamp = 18; // 时间戳，舱端指定，车端回传，单位：毫秒
+}
+
+// 3.23 调度中心请求车端紧急刹停
+message RasRequestDispatchBrakeStruct {
+  string vehicle_id = 1; // 车辆ID
+  int32 sequence = 2; // 序列号，调度中心指定，车端回传，自增ID
+  int64 timestamp = 3; // 时间戳，调度中心指定，车端回传，单位：毫秒
+}
+
+// 3.24 车端响应调度中心下发的紧急刹停请求
+message RasResponseVehicleBrakeStruct {
+  string vehicle_id = 1; // 车辆ID
+  int32 code = 2; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  double longitude = 3; // 经度
+  double latitude = 4; // 纬度
+  float brake_pedal = 5; // 刹车踏板
+  int32 gear = 6; // 档位
+  int32 handbrake = 7; //手刹
+  int32 sequence = 8; // 序列号，调度中心指定，车端回传，自增ID
+  int64 timestamp = 9; // 时间戳，调度中心指定，车端回传，单位：毫秒
+}
+
+// 3.25 舱端请求车端紧急刹停
+message RasRequestCockpitBrakeStruct {
+  string vehicle_id = 1; // 车辆ID
+  string cockpit_id = 2; // 座舱ID
+  string user_id = 3; // 用户ID
+  int32 sequence = 4; // 序列号，舱端指定，车端回传，自增ID
+  int64 timestamp = 5; // 时间戳，舱端指定，车端回传，单位：毫秒
+}
+
+// 3.26 车端响应舱端下发的紧急刹停
+message RasResponseVehicleBrakeCockpitStruct {
+  string vehicle_id = 1; // 车辆ID
+  string cockpit_id = 2; // 座舱ID
+  string user_id = 3; // 用户ID
+  int32 code = 4; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  double longitude = 5; // 经度
+  double latitude = 6; // 纬度
+  float brake_pedal = 7; // 刹车踏板
+  int32 gear = 8; // 档位
+  int32 handbrake = 9; // 手刹
+  int32 sequence = 10; // 序列号，舱端指定，车端回传，自增ID
+  int64 timestamp = 11; // 时间戳，舱端指定，车端回传，单位：毫秒
+}
+
+// 3.27 车端主动请求RAS接管
+message RasRequestVehicleTakeoverStruct {
+  string vehicle_id = 1; // 车辆ID
+  double longitude = 2; // 经度
+  double latitude = 3; // 纬度
+  int32 gear = 4; // 档位
+  int32 handbrake = 5; //手刹
+  double speed = 6; // 速度
+  int32 sequence = 7; // 序列号，车端指定，调度中心回传，自增ID
+  int64 timestamp = 8; // 时间戳，车端指定，调度中心回传，单位：毫秒
+}
+
+// 3.28 调度中心响应车辆上报的接管请求
+message RasResponseDispatchTakeoverStruct2 {
+  string vehicle_id = 1; // 车辆ID
+  int32 code = 2; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  int32 sequence = 3; // 序列号，车端指定，调度中心回传，自增ID
+  int64 timestamp = 4; // 时间戳，车端指定，调度中心回传，单位：毫秒
+}
+
+// 3.29 车端上报状态信息
+message RasNotifyVehicleStatusStruct {
+  string vehicle_id = 1; // 车辆ID
+  int64 timestamp = 2; // 时间戳，车端指定，单位：毫秒
+  int32 mode = 3; // 工作模式，0：自动驾驶，1：远程驾驶
+  double longitude = 4; // 经度
+  double latitude = 5; // 纬度
+  double speed = 6; // 速度，双精度浮点型，单位：KM/H
+  int32 gear = 7; // 档位
+  int32 handbrake = 8; //手刹
+  float steer_wheel = 9; // 方向盘
+  float accelerator_pedal = 10; // 油门踏板
+  float brake_pedal = 11; // 刹车踏板
+  float clutch_pedal = 12; // 离合踏板
+  map<string, int32> door = 13; // 车门状态，0关，1开
+  map<string, int32> window = 14; // 车窗状态，0关，1开
+  map<string, int32> lights = 15; // 车灯状态，0关，1开
+  int32 rssi = 16; // 接收信号强度指示器，衡量4G、5G网络信号强度的指标数据
+  int32 rsrp = 17; // 参考信号接收功率，衡量4G、5G网络信号强度的指标数据
+  int32 sensor_status = 18; // 传感器状态,0:正常，1：异常
+  string sensor_description = 19; // 异常时加上异常原因
+  int32 lidar_status = 20; // 雷达状态，0：正常，1：异常
+  string lidar_description = 21; // 异常时加上异常原因
+  int32 chassis_status = 22; // 底盘状态，0：正常，1：异常
+  string chassis_description = 23; // 异常时加上异常原因
+  int32 camera_status = 24; // 相机状态，0：正常，1：异常
+  string camera_description = 25; // 异常时加上异常原因
+} //自动驾驶关心的指标数据
+
+// 3.30 舱端请求获取手机验证码
+message RasRequestCockpitTelephoneStruct {
+  string cockpit_id = 1; // 座舱ID
+  string telephone = 2; // 手机号
+  int32 sequence = 3; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 4; // 时间戳，舱端指定，调度中心回传，单位：毫秒
+}
+
+// 3.31 调度中心回复手机验证码的响应消息
+message RasResponseDispatchTelephoneStruct {
+  string cockpit_id = 1; // 座舱ID
+  string telephone = 2; // 手机号
+  int32 code = 3; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  int32 sequence = 4; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 5; // 时间戳，舱端指定，调度中心回传，单位：毫秒
+}
+
+// 3.32 舱端请求获取配置项
+message RasRequestCockpitConfigStruct {
+  string cockpit_id = 1; // 座舱ID
+  int32 sequence = 2; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 3; // 时间戳，舱端指定，单位：毫秒
+}
+
+// 3.33 调度中心回复配置项的响应消息
+message RasResponseDispatchConfigStruct {
+  string supervise_timeout = 1; // 监管任务超时时间，单位：秒
+  string task_accept_timeout = 2; // 任务接受的超时时间，单位：秒
+  int32 code = 3; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  int32 sequence = 4; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 5; // 时间戳，调度中心回传，单位：毫秒
+}
+
+// 3.34 舱端请求开始/停止控车
+message RasRequestCockpitControlOperationStruct {
+  string vehicle_id = 1; // 车辆ID
+  string cockpit_id = 2; // 座舱ID
+  string user_id = 3; // 用户ID
+  string task_id = 4; //任务ID
+  string token_id = 5; // 动态分配的用户令牌，用于验证用户身份的合法性
+  int32 operation_type = 6; // 操作类型，0:开始控车，1：停止控车
+  int32 sequence = 7; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 8; // 时间戳，舱端指定，调度中心回传，单位：毫秒
+}
+
+// 3.35 调度中心响应舱端开始/停止控车请求
+message RasResponseDispatchControlOperationStruct {
+  string vehicle_id = 1; // 车辆ID
+  string cockpit_id = 2; // 座舱ID
+  string user_id = 3; // 用户ID
+  string task_id = 4; //任务ID
+  string token_id = 5; // 控车TOKEN，由调度中心生成，用于提高控车链路的安全性。仅开始控车时有效。
+  int32 code = 6; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  int32 operation_type = 7; // 操作类型，0:开始控车，1：停止控车
+  int32 sequence = 8; // 序列号，舱端指定，调度中心回传，自增ID
+  int64 timestamp = 9; // 时间戳，舱端指定，调度中心回传，单位：毫秒
+}
+
+// 3.36 调度中心请求舱端追加任务
+message RasRequestDispatchAppendTaskStruct {
+  string description = 1; // 任务描述
+  int32 sequence = 2; // 序列号，调度中心指定，舱端回传，自增ID
+  int64 timestamp = 3; // 时间戳，调度中心指定，单位：毫秒
+}
+
+// 3.37 舱端响应调度中心的任务追加请求
+message RasResponseCockpitAppendTaskStruct {
+  int32 code = 1; // 状态码，0：成功，其他值：错误码，详见6.0章节
+  int32 sequence = 2; // 序列号，调度中心指定，舱端回传，自增ID
+  int64 timestamp = 3; // 时间戳，舱端指定，单位：毫秒
+}
+
+// 3.38 舱端周期性发送PING报文
+message RasRequestCockpitPingStruct {
+  int32 sequence = 1; // 序列号，舱端指定，车端回传，自增ID
+  int64 timestamp = 2; // 时间戳，舱端指定，车端回传，单位：毫秒
+  string vehicle_id = 3; // 车辆ID 
+  string camera_name = 4; // 相机名称
+  string cockpit_id = 5; // 座舱ID
+}
+
+// 3.39 车端回复舱端的PONG报文
+message RasResponseVehiclePongStruct {
+  int32 sequence = 1; // 序列号，舱端指定，车端回传，自增ID
+  int64 timestamp = 2; // 时间戳，舱端指定，车端回传，单位：毫秒
+  string vehicle_id = 3; // 车辆ID 
+  string camera_name = 4; // 相机名称
+  string cockpit_id = 5; // 座舱ID
+  int32 process_latency = 6; // 采集、推流、脱敏、编码等操作的处理时间
+}
